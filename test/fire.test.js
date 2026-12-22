@@ -1,33 +1,31 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
-test('Custom event', assert => {
+test('Custom event', () => {
   const el = domassist.findOne('#domassist');
-  assert.plan(1);
+  expect.assertions(1);
   el.innerHTML = `
     <a href="#">Click</a>
   `;
   const link = domassist.findOne('a');
 
   domassist.on(link, 'foo', e => {
-    assert.ok(true, 'Event fired');
-    assert.end();
+    expect(true, 'Event fired').toBeTruthy();
   });
 
   domassist.fire(link, 'foo');
 });
 
-test('Custom event with data', assert => {
+test('Custom event with data', () => {
   const el = domassist.findOne('#domassist');
-  assert.plan(1);
+  expect.assertions(1);
   el.innerHTML = `
     <a href="#">Click</a>
   `;
   const link = domassist.findOne('a');
 
   domassist.on(link, 'foo', e => {
-    assert.equal(e.detail.a, 'b', 'Event has data');
-    assert.end();
+    expect(e.detail.a, 'Event has data').toBe('b');
   });
 
   domassist.fire(link, 'foo', {
@@ -37,9 +35,9 @@ test('Custom event with data', assert => {
   });
 });
 
-test('Custom Events - on multiple elements', assert => {
+test('Custom Events - on multiple elements', () => {
   const el = domassist.findOne('#domassist');
-  assert.plan(4);
+  expect.assertions(4);
   el.innerHTML = `
     <a id="link-1" href="#">Click</a>
     <a id="link-2" href="#">Click</a>
@@ -49,14 +47,15 @@ test('Custom Events - on multiple elements', assert => {
   const links = domassist.find('a', el);
   let index = 1;
   domassist.on(links, 'foo', e => {
-    assert.equal(e.target.id, `link-${index}`, `Link with id of link-${index} fired`);
+    expect(e.target.id, `Link with id of link-${index} fired`).toBe(`link-${index}`);
     index++;
   });
 
   domassist.fire(links, 'foo');
 });
 
-test('Custom Events - Bubbles by default', assert => {
+test('Custom Events - Bubbles by default', () => {
+  expect.assertions(1);
   const el = domassist.findOne('#domassist');
   el.innerHTML = `
     <a id="link-1" href="#">Click</a>
@@ -65,14 +64,13 @@ test('Custom Events - Bubbles by default', assert => {
     <a id="link-4" href="#">Click</a>
   `;
   domassist.on(el, 'foo', () => {
-    assert.pass('Event caught on parent');
-    assert.end();
+    expect(true, 'Event caught on parent').toBeTruthy();
   });
 
   domassist.fire('#link-1', 'foo');
 });
 
-test('Custom Events - Bubble can be overridden', assert => {
+test('Custom Events - Bubble can be overridden', () => {
   const el = domassist.findOne('#domassist');
   el.innerHTML = `
     <a id="link-1" href="#">Click</a>
@@ -81,11 +79,9 @@ test('Custom Events - Bubble can be overridden', assert => {
     <a id="link-4" href="#">Click</a>
   `;
   domassist.on(el, 'foo', () => {
-    assert.fail('Event caught on parent');
-    assert.end();
+    expect.fail('Event caught on parent');
   });
 
   domassist.fire('#link-1', 'foo', { bubbles: false });
-  assert.pass('Event not caught on parent');
-  assert.end();
+  expect(true, 'Event not caught on parent').toBeTruthy();
 });

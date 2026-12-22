@@ -1,7 +1,7 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
-test('closest', assert => {
+test('closest', () => {
   const el = domassist.findOne('#domassist');
   const levels = 4;
     // clean up test dom
@@ -26,25 +26,21 @@ test('closest', assert => {
   const startEl = domassist.findOne(`.level-${levels}`);
   let count = levels - 1;
   while (count) {
-    assert.ok(domassist.closest(startEl, `.level-${count}`), `Should find element with class of level-${count}`);
+    expect(domassist.closest(startEl, `.level-${count}`), `Should find element with class of level-${count}`).toBeTruthy();
     --count;
   }
-  assert.notOk(domassist.closest(startEl, '.level-a'), "Shouldnt't find element with class of level-a");
-
-  assert.end();
+  expect(domassist.closest(startEl, '.level-a'), "Shouldnt't find element with class of level-a").toBeFalsy();
 });
 
-test('closest of button element', assert => {
+test('closest of button element', () => {
   const el = document.createElement('div');
 
   el.innerHTML = '<button><span>Test</span></button>';
   const button = el.firstElementChild;
-  assert.equal(domassist.closest(button, 'button'), button, 'Closest matches given element too');
-
-  assert.end();
+  expect(domassist.closest(button, 'button'), 'Closest matches given element too').toBe(button);
 });
 
-test('closest of an element without parentElement', assert => {
+test('closest of an element without parentElement', () => {
   const node = document.createElement('div');
   node.className = 'svg-wrapper';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -52,7 +48,5 @@ test('closest of an element without parentElement', assert => {
 
   const closest = domassist.closest(svg, '.svg-wrapper');
 
-  assert.equal(closest, node, 'Found closest');
-
-  assert.end();
+  expect(closest, 'Found closest').toBe(node);
 });

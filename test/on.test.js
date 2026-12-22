@@ -1,27 +1,24 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
-const page = window.phantom.page;
-
-test('Events - on single element', assert => {
+test('Events - on single element', () => {
   const el = domassist.findOne('#domassist');
-  assert.plan(1);
+  expect.assertions(1);
   el.innerHTML = `
     <a href="#">Click</a>
   `;
   const link = domassist.findOne('a');
-  const pos = link.getBoundingClientRect();
 
   domassist.on(link, 'click', e => {
-    assert.ok(e instanceof MouseEvent, 'Event fired');
+    expect(e instanceof MouseEvent, 'Event fired').toBeTruthy();
   });
 
-  page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
+  link.click();
 });
 
-test('Events - on multiple elements', assert => {
+test('Events - on multiple elements', () => {
   const el = domassist.findOne('#domassist');
-  assert.plan(4);
+  expect.assertions(4);
   el.innerHTML = `
     <a id="link-1" href="#">Click</a>
     <a id="link-2" href="#">Click</a>
@@ -31,11 +28,10 @@ test('Events - on multiple elements', assert => {
   const links = domassist.find('a', el);
   let index = 1;
   domassist.on(links, 'click', e => {
-    assert.equal(e.target.id, `link-${index}`, `Link with id of link-${index} fired`);
+    expect(e.target.id, `Link with id of link-${index} fired`).toBe(`link-${index}`);
   });
   links.forEach((item) => {
-    const pos = item.getBoundingClientRect();
-    page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
+    item.click();
     index += 1;
   });
 });

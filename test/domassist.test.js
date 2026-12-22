@@ -1,45 +1,29 @@
-/* eslint no-console: 0 */
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
+import { teardown } from './setup.js';
 
-import domassist from '../domassist';
-import test from 'tape-rollup';
-import { teardown } from './setup';
-import './find.test';
-import './classes.test';
-import './attrs.test';
-import './on.test';
-import './off.test';
-import './fire.test';
-import './html.test';
-import './modify.test';
-import './show-hide.test';
-import './styles.test';
-import './append.test';
-import './closest.test';
-import './remove.test';
-
-const page = window.phantom.page;
-
-test('ready', assert => {
+test('ready', async () => {
   // if you add more assertions update this number
   const assertions = 3;
 
-  assert.plan(assertions);
+  expect.assertions(assertions);
 
   domassist.ready(() => {
     const x = 1;
-    assert.ok(x === 1, '1st ready() fired');
+    expect(x === 1, '1st ready() fired').toBeTruthy();
   });
   domassist.ready(() => {
     const x = 2;
-    assert.ok(x === 2, '2nd ready() fired');
+    expect(x === 2, '2nd ready() fired').toBeTruthy();
   });
   domassist.ready(() => {
     const x = 3;
-    assert.ok(x === 3, '3rd ready() fired');
+    expect(x === 3, '3rd ready() fired').toBeTruthy();
   });
+  await new Promise(resolve => domassist.ready(resolve));
 });
 
-test('findOne', assert => {
+test('findOne', () => {
   const el = domassist.find('#domassist');
 
   el[0].innerHTML = `
@@ -51,19 +35,18 @@ test('findOne', assert => {
     <p class="para2"><span>p2</span></p>
   `;
 
-  assert.ok(domassist.findOne('#list'), 'Element found');
-  assert.notOk(domassist.findOne('#fake'), 'Element not found');
+  expect(domassist.findOne('#list'), 'Element found').toBeTruthy();
+  expect(domassist.findOne('#fake'), 'Element not found').toBeFalsy();
   const firstItem = domassist.findOne('#firstItem');
-  assert.equal(firstItem.innerHTML, 'Test1', 'ID selector found with value of Test1');
+  expect(firstItem.innerHTML, 'ID selector found with value of Test1').toBe('Test1');
   const para = domassist.findOne('.para1');
-  assert.equal(para.innerHTML, 'p1', 'Class selector found with value of p1');
+  expect(para.innerHTML, 'Class selector found with value of p1').toBe('p1');
   const elWithContext = domassist.findOne('span', '.para2');
-  assert.equal(elWithContext.innerHTML, 'p2', 'Correct element with context found');
+  expect(elWithContext.innerHTML, 'Correct element with context found').toBe('p2');
   teardown(el);
-  assert.end();
 });
 
-test('matches', assert => {
+test('matches', () => {
   const el = domassist.findOne('#domassist');
 
   el.innerHTML = `
@@ -71,16 +54,15 @@ test('matches', assert => {
   `;
 
   const matcher = domassist.findOne('div', el);
-  assert.ok(domassist.matches(matcher, '.test'), 'Matches');
-  assert.end();
+  expect(domassist.matches(matcher, '.test'), 'Matches').toBeTruthy();
 });
 
-test('Events - delegate', assert => {
+test('Events - delegate', () => {
+  expect.assertions(1);
   const el = domassist.findOne('#domassist');
 
   domassist.delegate(el, 'click', 'button', e => {
-    assert.ok(e instanceof MouseEvent, 'Event fired');
-    assert.end();
+    expect(e instanceof MouseEvent, 'Event fired').toBeTruthy();
   });
 
   el.innerHTML = `
@@ -88,12 +70,11 @@ test('Events - delegate', assert => {
   `;
 
   const button = domassist.findOne('button', el);
-  const pos = button.getBoundingClientRect();
 
-  page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
+  button.click();
 });
 
-test('Events - once', assert => {
+test('Events - once', () => {
   const el = domassist.findOne('#domassist');
 
   el.innerHTML = `
@@ -101,7 +82,6 @@ test('Events - once', assert => {
   `;
 
   const link = domassist.findOne('a', el);
-  const pos = link.getBoundingClientRect();
 
   let clicks = 0;
 
@@ -109,17 +89,15 @@ test('Events - once', assert => {
     clicks++;
   });
 
-  page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
-  page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
-  page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
+  link.click();
+  link.click();
+  link.click();
 
-  setTimeout(() => {
-    assert.equal(clicks, 1, 'Only fired once');
-    assert.end();
-  }, 500);
+  expect(clicks, 'Only fired once').toBe(1);
 });
 
-test('Events - hover', assert => {
+test('Events - hover', () => {
+  expect.assertions(4);
   const el = domassist.findOne('#domassist');
 
   el.innerHTML = `
@@ -127,17 +105,15 @@ test('Events - hover', assert => {
   `;
 
   const box = domassist.findOne('div', el);
-  const pos = box.getBoundingClientRect();
 
   domassist.hover(box, e => {
-    assert.ok(e instanceof MouseEvent, 'Enter fired');
-    assert.equal(e.type, 'mouseenter', 'Correct event');
+    expect(e instanceof MouseEvent, 'Enter fired').toBeTruthy();
+    expect(e.type, 'Correct event').toBe('mouseenter');
   }, e => {
-    assert.ok(e instanceof MouseEvent, 'Leave fired');
-    assert.equal(e.type, 'mouseleave', 'Correct event');
-    assert.end();
+    expect(e instanceof MouseEvent, 'Leave fired').toBeTruthy();
+    expect(e.type, 'Correct event').toBe('mouseleave');
   });
 
-  page.sendEvent('mousemove', pos.left + pos.width / 2, pos.top + pos.height / 2);
-  page.sendEvent('mousemove', pos.left + pos.width + 100, pos.top + pos.height + 100);
+  box.dispatchEvent(new MouseEvent('mouseenter'));
+  box.dispatchEvent(new MouseEvent('mouseleave'));
 });

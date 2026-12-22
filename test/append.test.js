@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const teardown = (el) => {
   while (el.firstChild) {
@@ -7,22 +7,20 @@ const teardown = (el) => {
   }
 };
 
-test('append, string', assert => {
+test('append, string', () => {
   const el = domassist.findOne('#domassist');
   domassist.append(el, '<div id="new"></div>');
   const sibling = el.lastElementChild;
-  assert.ok(sibling, 'String element value appended');
+  expect(sibling, 'String element value appended').toBeTruthy();
   teardown(el);
-  assert.end();
 });
 
-test('append, Node', assert => {
+test('append, Node', () => {
   const el = domassist.findOne('#domassist');
   const div = document.createElement('div');
   div.id = 'new';
   domassist.append(el, div);
   const sibling = el.lastElementChild;
-  assert.ok(sibling, 'Node element value appended');
+  expect(sibling, 'Node element value appended').toBeTruthy();
   teardown(el);
-  assert.end();
 });

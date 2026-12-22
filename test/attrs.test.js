@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const setup = (total) => {
   const frag = document.createDocumentFragment();
@@ -21,7 +21,7 @@ const teardown = (el) => {
   }
 };
 
-test('addAttrs - div attributes', assert => {
+test('addAttrs - div attributes', () => {
   const el = domassist.findOne('#domassist');
   el.appendChild(setup(5));
   let testDiv = domassist.findOne('.div-0');
@@ -31,14 +31,13 @@ test('addAttrs - div attributes', assert => {
     testAttr: 'data attribute',
   });
   testDiv = domassist.findOne('.div-0');
-  assert.equal(testDiv.id, 'new-id', 'ID attribute added');
-  assert.equal(testDiv.title, 'this is a title', 'Title attribute added');
-  assert.equal(testDiv.dataset.testAttr, 'data attribute', 'Data attribute added');
+  expect(testDiv.id, 'ID attribute added').toBe('new-id');
+  expect(testDiv.title, 'Title attribute added').toBe('this is a title');
+  expect(testDiv.dataset.testAttr, 'Data attribute added').toBe('data attribute');
   teardown(el);
-  assert.end();
 });
 
-test('addAttrs - anchor attributes', assert => {
+test('addAttrs - anchor attributes', () => {
   const el = domassist.findOne('#domassist');
   el.appendChild(document.createElement('a'));
   let testAnchor = domassist.findOne('a');
@@ -49,15 +48,14 @@ test('addAttrs - anchor attributes', assert => {
     testAttr: 'data attribute',
   });
   testAnchor = domassist.findOne('a');
-  assert.equal(testAnchor.id, 'anchor-id', 'ID attribute added');
-  assert.equal(testAnchor.title, 'this is a title', 'Title attribute added');
-  assert.equal(testAnchor.href, 'http://google.com/', 'HREF attribute added');
-  assert.equal(testAnchor.dataset.testAttr, 'data attribute', 'Data attribute added');
+  expect(testAnchor.id, 'ID attribute added').toBe('anchor-id');
+  expect(testAnchor.title, 'Title attribute added').toBe('this is a title');
+  expect(testAnchor.href, 'HREF attribute added').toBe('http://google.com/');
+  expect(testAnchor.dataset.testAttr, 'Data attribute added').toBe('data attribute');
   teardown(el);
-  assert.end();
 });
 
-test('addAttrs - multiple elements', assert => {
+test('addAttrs - multiple elements', () => {
   const el = domassist.findOne('#domassist');
   el.appendChild(setup(5));
   let testDivs = domassist.find('.test-divs');
@@ -67,8 +65,7 @@ test('addAttrs - multiple elements', assert => {
   });
   testDivs = domassist.find('.test-divs');
   testDivs.forEach((item, index) => {
-    assert.equal(item.title, 'this is a title', `Attributes added to div-${index + 1} correctly`);
+    expect(item.title, `Attributes added to div-${index + 1} correctly`).toBe('this is a title');
   });
   teardown(el);
-  assert.end();
 });

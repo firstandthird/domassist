@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const teardown = (el) => {
   while (el.firstChild) {
@@ -7,35 +7,33 @@ const teardown = (el) => {
   }
 };
 
-test('remove, Node', assert => {
+test('remove, Node', () => {
   const el = domassist.findOne('#domassist');
   const div = document.createElement('div');
   div.id = 'new';
   domassist.append(el, div);
 
-  assert.ok(domassist.findOne(div), 'node exist before removing');
+  expect(domassist.findOne(div), 'node exist before removing').toBeTruthy();
   domassist.remove(div);
-  assert.ok(!domassist.findOne('#new'), 'node was removed');
+  expect(!domassist.findOne('#new'), 'node was removed').toBeTruthy();
 
   teardown(el);
-  assert.end();
 });
 
-test('remove, selector', assert => {
+test('remove, selector', () => {
   const el = domassist.findOne('#domassist');
   const div = document.createElement('div');
   div.id = 'new';
   domassist.append(el, div);
 
-  assert.ok(domassist.findOne('#new'), 'element exist before removing');
+  expect(domassist.findOne('#new'), 'element exist before removing').toBeTruthy();
   domassist.remove('#new');
-  assert.ok(!domassist.findOne('#new'), 'element was removed');
+  expect(!domassist.findOne('#new'), 'element was removed').toBeTruthy();
 
   teardown(el);
-  assert.end();
 });
 
-test('remove, multiple elements', assert => {
+test('remove, multiple elements', () => {
   const el = domassist.findOne('#domassist');
   const div = document.createElement('div');
   div.className = 'new';
@@ -43,15 +41,14 @@ test('remove, multiple elements', assert => {
   domassist.append(el, div);
   domassist.append(el, divTwo);
 
-  assert.equal(el.childNodes.length, 2, 'elements exist before removing');
+  expect(el.childNodes.length, 'elements exist before removing').toBe(2);
   domassist.remove('.new');
-  assert.equal(el.childNodes.length, 0, 'elements were removed');
+  expect(el.childNodes.length, 'elements were removed').toBe(0);
 
   teardown(el);
-  assert.end();
 });
 
-test('remove, selector in context', assert => {
+test('remove, selector in context', () => {
   const el = domassist.findOne('#domassist');
   const container = document.createElement('div');
   container.id = 'container';
@@ -62,18 +59,16 @@ test('remove, selector in context', assert => {
   domassist.append(container, contentTwo);
   domassist.append(el, container);
 
-  assert.equal(domassist.find('.content').length, 2, 'elements exist before removing');
+  expect(domassist.find('.content').length, 'elements exist before removing').toBe(2);
   domassist.remove('.content', container);
-  assert.equal(domassist.find('.content').length, 1, 'element was removed');
-  assert.equal(domassist.findOne('.content').parentNode.id, 'domassist', 'element was removed from its context');
+  expect(domassist.find('.content').length, 'element was removed').toBe(1);
+  expect(domassist.findOne('.content').parentNode.id, 'element was removed from its context').toBe('domassist');
 
   teardown(el);
-  assert.end();
 });
 
-test('remove, not matched selector', assert => {
+test('remove, not matched selector', () => {
   const el = domassist.findOne('#domassist');
-  assert.doesNotThrow(() => domassist.remove('.new'), 'no error thrown on non-matched selector');
+  expect(() => domassist.remove('.new'), 'no error thrown on non-matched selector').not.toThrow();
   teardown(el);
-  assert.end();
 });
