@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const classes = ['class-1', 'class-2', 'class-3'];
 const setup = (el) => {
@@ -16,33 +16,31 @@ const teardown = (el) => {
   }
 };
 
-test('addClass, hasClass, removeClass, toggleClass', assert => {
+test('addClass, hasClass, removeClass, toggleClass', () => {
   const el = domassist.findOne('#domassist');
 
-  assert.ok(!domassist.hasClass(el, 'testClass'), 'Does not have test class');
+  expect(!domassist.hasClass(el, 'testClass'), 'Does not have test class').toBeTruthy();
   domassist.addClass(el, 'testClass');
-  assert.ok(domassist.hasClass(el, 'testClass'), 'Class added');
+  expect(domassist.hasClass(el, 'testClass'), 'Class added').toBeTruthy();
   domassist.removeClass(el, 'testClass');
-  assert.ok(!domassist.hasClass(el, 'testClass'), 'test class removed');
+  expect(!domassist.hasClass(el, 'testClass'), 'test class removed').toBeTruthy();
 
   el.innerHTML = '<div></div>';
   domassist.toggleClass(el.firstChild, 'new-class');
-  assert.ok(domassist.hasClass(el.firstChild, 'new-class'), 'toggleClass - class list should contain "new-class"');
+  expect(domassist.hasClass(el.firstChild, 'new-class'), 'toggleClass - class list should contain "new-class"').toBeTruthy();
   domassist.toggleClass(el.firstChild, 'new-class');
-  assert.notOk(domassist.hasClass(el.firstChild, 'new-class'), 'toggleClass - class list should not contain "new-class"');
+  expect(domassist.hasClass(el.firstChild, 'new-class'), 'toggleClass - class list should not contain "new-class"').toBeFalsy();
 
   teardown(el);
-  assert.end();
 });
 
-test('addClass - single element / multiple classes', assert => {
+test('addClass - single element / multiple classes', () => {
   const el = domassist.findOne('#domassist');
   domassist.addClass(el, classes);
-  assert.equal(el.classList.length, 3, 'Three classes added to single element');
-  assert.end();
+  expect(el.classList.length, 'Three classes added to single element').toBe(3);
 });
 
-test('addClass - multiple elements / multiple classes', assert => {
+test('addClass - multiple elements / multiple classes', () => {
   const el = domassist.findOne('#domassist');
   const total = 5;
   setup(el);
@@ -52,20 +50,18 @@ test('addClass - multiple elements / multiple classes', assert => {
     const totalClasses = classes.filter((cls) => div.classList.contains(cls));
     return totalClasses.length === 3;
   });
-  assert.equal(count.length, total, 'All elements got classes added');
+  expect(count.length, 'All elements got classes added').toBe(total);
   teardown(el);
-  assert.end();
 });
 
-test('removeClass - single element / multiple classes', assert => {
+test('removeClass - single element / multiple classes', () => {
   const el = domassist.findOne('#domassist');
   domassist.addClass(el, classes);
   domassist.removeClass(el, classes);
-  assert.equal(el.classList.length, 0, 'Three classes removed from single element');
-  assert.end();
+  expect(el.classList.length, 'Three classes removed from single element').toBe(0);
 });
 
-test('removeClass - multiple elements / multiple classes', assert => {
+test('removeClass - multiple elements / multiple classes', () => {
   const el = domassist.findOne('#domassist');
   setup(el);
   domassist.addClass('.test-divs', classes);
@@ -75,25 +71,23 @@ test('removeClass - multiple elements / multiple classes', assert => {
     const totalClasses = classes.filter((cls) => div.classList.contains(cls));
     return totalClasses.length === 3;
   });
-  assert.equal(count.length, 0, 'All classes removed from elements');
+  expect(count.length, 'All classes removed from elements').toBe(0);
   teardown(el);
-  assert.end();
 });
 
-test('hasClass - selector', assert => {
+test('hasClass - selector', () => {
   const el = domassist.findOne('#domassist');
   setup(el);
-  assert.equal(domassist.hasClass('.test-divs', 'test-divs'), true, 'selector with existing element');
-  assert.equal(domassist.hasClass('.nope', 'test-divs'), false, 'selector with non-existing element');
+  expect(domassist.hasClass('.test-divs', 'test-divs'), 'selector with existing element').toBe(true);
+  expect(domassist.hasClass('.nope', 'test-divs'), 'selector with non-existing element').toBe(false);
   const testDiv = document.querySelector('.test-divs');
-  assert.equal(domassist.hasClass(testDiv, 'test-divs'), true, 'dom node');
+  expect(domassist.hasClass(testDiv, 'test-divs'), 'dom node').toBe(true);
   const nonEl = document.querySelector('.nope');
-  assert.equal(domassist.hasClass(nonEl, 'test-divs'), false, 'false if element doesnt exist');
+  expect(domassist.hasClass(nonEl, 'test-divs'), 'false if element doesnt exist').toBe(false);
   teardown(el);
-  assert.end();
 });
 
-test('toggleClass - multiple elements', assert => {
+test('toggleClass - multiple elements', () => {
   const el = domassist.findOne('#domassist');
   const total = 5;
   const cls = 'toggle';
@@ -102,12 +96,11 @@ test('toggleClass - multiple elements', assert => {
   domassist.toggleClass('.test-divs', cls);
   const divs = domassist.find('.test-divs');
   let count = divs.filter(div => div.classList.contains(cls));
-  assert.equal(count.length, total, 'All elements got classes added');
+  expect(count.length, 'All elements got classes added').toBe(total);
 
   domassist.toggleClass(domassist.find('.test-divs'), cls);
   count = divs.some(div => div.classList.contains(cls));
-  assert.notOk(count, 'All elements got classes removed');
+  expect(count, 'All elements got classes removed').toBeFalsy();
 
   teardown(el);
-  assert.end();
 });

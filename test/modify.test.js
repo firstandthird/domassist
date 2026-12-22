@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const setup = (total) => {
   const frag = document.createDocumentFragment();
@@ -21,18 +21,15 @@ const teardown = (el) => {
   }
 };
 
-const page = window.phantom.page;
-
-test('modify - add class', assert => {
+test('modify - add class', () => {
   const el = domassist.findOne('#domassist');
   domassist.modify(el, {
     addClass: 'testing',
   });
-  assert.ok(domassist.hasClass(el, 'testing'), 'Class added');
-  assert.end();
+  expect(domassist.hasClass(el, 'testing'), 'Class added').toBeTruthy();
 });
 
-test('modify - remove class', assert => {
+test('modify - remove class', () => {
   const el = domassist.findOne('#domassist');
   domassist.modify(el, {
     addClass: 'testing',
@@ -40,11 +37,10 @@ test('modify - remove class', assert => {
   domassist.modify(el, {
     removeClass: 'testing'
   });
-  assert.notOk(domassist.hasClass(el, 'testing'), 'Class removed');
-  assert.end();
+  expect(domassist.hasClass(el, 'testing'), 'Class removed').toBeFalsy();
 });
 
-test('modify - attributes', assert => {
+test('modify - attributes', () => {
   const el = domassist.findOne('#domassist');
   el.appendChild(setup(5));
   let testDiv = domassist.findOne('.div-0');
@@ -54,52 +50,49 @@ test('modify - attributes', assert => {
     testAttr: 'data attribute',
   });
   testDiv = domassist.findOne('.div-0');
-  assert.equal(testDiv.id, 'new-id', 'ID attribute added');
-  assert.equal(testDiv.title, 'this is a title', 'Title attribute added');
-  assert.equal(testDiv.dataset.testAttr, 'data attribute', 'Data attribute added');
+  expect(testDiv.id, 'ID attribute added').toBe('new-id');
+  expect(testDiv.title, 'Title attribute added').toBe('this is a title');
+  expect(testDiv.dataset.testAttr, 'Data attribute added').toBe('data attribute');
   teardown(el);
-  assert.end();
 });
 
-test('modify - html', assert => {
+test('modify - html', () => {
   const el = domassist.findOne('#domassist');
   domassist.modify(el, {
     html: 'hello world'
   });
-  assert.equal(el.innerHTML, 'hello world', 'HTML added');
-  assert.end();
+  expect(el.innerHTML, 'HTML added').toBe('hello world');
 });
 //
-test('modify - events', assert => {
-  // assert.plan(5);
+test('modify - events', () => {
+  expect.assertions(5);
   const el = domassist.findOne('#domassist');
   el.innerHTML = `
     <a style="display: block; height: 100px; width: 100px;" href="#">Click</a>
   `;
   const link = domassist.findOne('a');
-  const pos = link.getBoundingClientRect();
   domassist.modify(link, {
     events: {
       click: (e) => {
-        assert.ok(e instanceof MouseEvent, 'Click event fired');
+        expect(e instanceof MouseEvent, 'Click event fired').toBeTruthy();
       },
       mouseenter: (e) => {
-        assert.ok(e instanceof MouseEvent, 'Enter fired');
-        assert.equal(e.type, 'mouseenter', 'Correct event');
+        expect(e instanceof MouseEvent, 'Enter fired').toBeTruthy();
+        expect(e.type, 'Correct event').toBe('mouseenter');
       },
       mouseleave: (e) => {
-        assert.ok(e instanceof MouseEvent, 'Leave fired');
-        assert.equal(e.type, 'mouseleave', 'Correct event');
-        assert.end();
+        expect(e instanceof MouseEvent, 'Leave fired').toBeTruthy();
+        expect(e.type, 'Correct event').toBe('mouseleave');
+
       }
     }
   });
 
-  page.sendEvent('click', pos.left + pos.width / 2, pos.top + pos.height / 2);
-  page.sendEvent('mousemove', pos.left + pos.width / 2, pos.top + pos.height / 2);
-  page.sendEvent('mousemove', pos.left + pos.width + 100, pos.top + pos.height + 100);
+  link.click();
+  link.dispatchEvent(new MouseEvent('mouseenter'));
+  link.dispatchEvent(new MouseEvent('mouseleave'));
 });
-test('modify - styles', assert => {
+test('modify - styles', () => {
   const el = domassist.findOne('#domassist');
   el.innerHTML = `
     <p>p1</p>
@@ -113,10 +106,9 @@ test('modify - styles', assert => {
     }
   });
 
-  assert.equal(els[0].style.width, '100px', 'width on first el set correctly');
-  assert.equal(els[0].style.height, '150px', 'height on first el set correctly');
-  assert.equal(els[1].style.width, '100px', 'width on second el set correctly');
-  assert.equal(els[1].style.height, '150px', 'height on second el set correctly');
+  expect(els[0].style.width, 'width on first el set correctly').toBe('100px');
+  expect(els[0].style.height, 'height on first el set correctly').toBe('150px');
+  expect(els[1].style.width, 'width on second el set correctly').toBe('100px');
+  expect(els[1].style.height, 'height on second el set correctly').toBe('150px');
   teardown(el);
-  assert.end();
 });

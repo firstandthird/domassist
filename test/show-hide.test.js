@@ -1,32 +1,30 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
-test('show, hide - Selector', assert => {
+test('show, hide - Selector', () => {
   const el = domassist.findOne('#domassist');
   el.style.display = 'inline';
 
   domassist.hide('#domassist');
   domassist.hide('#domassist');
-  assert.equal(el.style.display, 'none', 'Element hidden');
+  expect(el.style.display, 'Element hidden').toBe('none');
   domassist.show('#domassist');
-  assert.equal(el.style.display, 'inline', 'Element shown');
+  expect(el.style.display, 'Element shown').toBe('inline');
 
   // reset
   el.style.display = 'block';
-  assert.end();
 });
 
-test('show, hide - Node', assert => {
+test('show, hide - Node', () => {
   const el = domassist.findOne('#domassist');
   el.style.display = 'inline';
 
   domassist.hide(el);
   domassist.hide(el);
-  assert.equal(el.style.display, 'none', 'Element hidden');
+  expect(el.style.display, 'Element hidden').toBe('none');
   domassist.show(el);
-  assert.equal(el.style.display, 'inline', 'Element shown');
+  expect(el.style.display, 'Element shown').toBe('inline');
 
   // reset
   el.style.display = 'block';
-  assert.end();
 });

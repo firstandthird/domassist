@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const setup = (total) => {
   const frag = document.createDocumentFragment();
@@ -21,55 +21,49 @@ const teardown = (el) => {
   }
 };
 
-test('find - string selector', assert => {
+test('find - string selector', () => {
   const el = document.getElementById('domassist');
   const total = 5;
   el.appendChild(setup(5));
   const els = domassist.find('.test-divs');
-  assert.ok(Array.isArray(els), 'Returned value should be an array');
-  assert.equal(els.length, total, `Number of returned items should be ${total}`);
+  expect(Array.isArray(els), 'Returned value should be an array').toBeTruthy();
+  expect(els.length, `Number of returned items should be ${total}`).toBe(total);
   teardown(el);
-  assert.end();
 });
 
-test('find - from document', assert => {
+test('find - from document', () => {
   const el = domassist.find('body')[0];
-  assert.equal(el, document.body, 'Should have a context of document if none provided.');
-  assert.end();
+  expect(el, 'Should have a context of document if none provided.').toBe(document.body);
 });
 
-test('find - DOM Node', assert => {
+test('find - DOM Node', () => {
   const el = document.getElementById('domassist');
-  assert.ok(Array.isArray(domassist.find(el)), 'Passed DOM node is returned as an array');
-  assert.equal(domassist.find(el).length, 1, 'Number of returned items should be 1');
-  assert.equal(domassist.find(window)[0], window, 'It works with the window object');
+  expect(Array.isArray(domassist.find(el)), 'Passed DOM node is returned as an array').toBeTruthy();
+  expect(domassist.find(el).length, 'Number of returned items should be 1').toBe(1);
+  expect(domassist.find(window)[0], 'It works with the window object').toBe(window);
 
   teardown(el);
-  assert.end();
 });
 
-test('find - invalid selector', assert => {
-  assert.equal(domassist.find('hello').length, 0, 'Pass non-existent selector returns empty array');
-  assert.end();
+test('find - invalid selector', () => {
+  expect(domassist.find('hello').length, 'Pass non-existent selector returns empty array').toBe(0);
 });
 
-test('find - element with context', assert => {
+test('find - element with context', () => {
   const el = document.getElementById('domassist');
   el.appendChild(setup(5));
   const para = domassist.find('p', '.div-1');
-  assert.ok(Array.isArray(para), 'Pass selector with context should return an array');
-  assert.equal(para.length, 1, 'Number of return items should be 1');
-  assert.equal(para[0].innerHTML, 'paragraph-1', 'Element\'s copy should be "paragraph-1"');
+  expect(Array.isArray(para), 'Pass selector with context should return an array').toBeTruthy();
+  expect(para.length, 'Number of return items should be 1').toBe(1);
+  expect(para[0].innerHTML, 'Element\'s copy should be "paragraph-1"').toBe('paragraph-1');
   teardown(el);
-  assert.end();
 });
 
-test('find - pass NodeList', assert => {
+test('find - pass NodeList', () => {
   const el = document.getElementById('domassist');
   el.appendChild(setup(5));
   const divs = domassist.find(document.querySelectorAll('.test-divs'));
-  assert.ok(Array.isArray(divs), 'NodeList returned as an array');
-  assert.equal(divs.length, 5, 'NodeList returned with 5 items');
+  expect(Array.isArray(divs), 'NodeList returned as an array').toBeTruthy();
+  expect(divs.length, 'NodeList returned with 5 items').toBe(5);
   teardown(el);
-  assert.end();
 });

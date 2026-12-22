@@ -1,6 +1,6 @@
 # domassist
 
-[![Build Status](https://travis-ci.org/firstandthird/domassist.svg?branch=master)](https://travis-ci.org/firstandthird/domassist)
+[![Test](https://github.com/firstandthird/domassist/actions/workflows/test.yml/badge.svg)](https://github.com/firstandthird/domassist/actions/workflows/test.yml)
 ![npm](https://img.shields.io/npm/v/domassist.svg)
 
 This is a collection of functions designed to make working the DOM easier.
@@ -16,7 +16,7 @@ npm install domassist
 In your project import the library:
 
 ```js
-import domassist from 'domassist'
+import domassist, { addClass } from 'domassist';
 ```
 
 The first argument for each method you are interested is either a selector, DOM node, or a collection of
@@ -26,6 +26,46 @@ DOM Nodes
 const els = domassist.find('.my-class');
 domassist.addClass(els, 'my-new-class');
 ```
+
+## Package entry points
+
+- ESM imports use `dist/domassist.js`, with both default and named exports.
+- CommonJS `require('domassist')` uses `dist/domassist.cjs`. Helpers are available
+  as `require('domassist').find` and `require('domassist').default.find`.
+- Browser bundlers can continue using the package root or the existing
+  `domassist/dist/domassist.js` ESM entry (`module` also points there).
+- Source helper imports such as `domassist/lib/find.js` (or `domassist/lib/find`)
+  remain available as ESM. They are not CommonJS entry points.
+
+```js
+const { find, addClass } = require('domassist');
+```
+
+Loading the package in Node does not require browser globals. Calling DOM helpers
+still requires a browser DOM (or an environment such as jsdom); this package does
+not provide a server-side DOM implementation. Downstream libraries such as
+Domodule may still require browser globals at import time; resolving this package
+does not make the entire dependency chain DOM-free. ESM and CommonJS are separate
+bundles, so their module-local state is not shared if both are loaded together.
+Browser builds retain the source's modern JavaScript syntax; applications that
+support older browsers should transpile and polyfill as needed.
+
+## Development
+
+Use Node 22.12+ or Node 24 (see `.node-version`).
+
+```sh
+npm ci --include=dev
+npm test
+```
+
+`npm test` builds both outputs, runs the DOM suite with Vitest/jsdom, and packs and
+installs a temporary consumer to verify native ESM, CommonJS, and Vite browser
+bundling. These are simulated-DOM tests, not real-browser layout tests.
+`npm run test:unit` runs only the DOM suite; `npm run test:package` checks the
+current build. `npm run dev` watches the build. `npm pack` builds the outputs via
+`prepack`, and `prepublishOnly` runs the full test suite. No build files need to be
+committed. Publishing and choosing the next release version are separate steps.
 
 ## API
 

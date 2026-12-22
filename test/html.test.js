@@ -1,5 +1,5 @@
-import domassist from '../domassist';
-import test from 'tape-rollup';
+import domassist from '../domassist.js';
+import { test, expect } from 'vitest';
 
 const setup = (total) => {
   const frag = document.createDocumentFragment();
@@ -18,14 +18,13 @@ const teardown = (el) => {
   }
 };
 
-test('html - add html single element', assert => {
+test('html - add html single element', () => {
   const el = domassist.findOne('#domassist');
   domassist.html(el, 'hello world');
-  assert.equal(el.innerHTML, 'hello world', 'New HTML was added to the element');
-  assert.end();
+  expect(el.innerHTML, 'New HTML was added to the element').toBe('hello world');
 });
 
-test('html - add html multiple elements', assert => {
+test('html - add html multiple elements', () => {
   const el = domassist.findOne('#domassist');
   const total = 5;
 
@@ -35,14 +34,12 @@ test('html - add html multiple elements', assert => {
   // not a live nodelist so need to get the divs again
   els = domassist.find('.test-divs');
   const count = els.filter((item) => item.innerHTML === 'hello world');
-  assert.equal(count.length, total, 'New HTML was added to all the elements');
+  expect(count.length, 'New HTML was added to all the elements').toBe(total);
   teardown(el);
-  assert.end();
 });
 
-test('html - remove html', assert => {
+test('html - remove html', () => {
   const el = domassist.findOne('#domassist');
   domassist.html(el, '');
-  assert.equal(el.innerHTML, '', 'HTML removed from element');
-  assert.end();
+  expect(el.innerHTML, 'HTML removed from element').toBe('');
 });
